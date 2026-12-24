@@ -1,0 +1,22 @@
+const {chromium}=require('playwright-core');
+const path=require('path');
+(async()=>{
+ const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu','--no-sandbox','--force-color-profile=srgb']});
+ const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await p.goto('http://127.0.0.1:4173/admin.html',{waitUntil:'networkidle'});await p.waitForTimeout(500);
+ console.log('login',await p.evaluate(()=>({title:document.title,loginVisible:!document.getElementById('loginView').hidden,appHidden:document.getElementById('appView').hidden,sw:document.documentElement.scrollWidth,iw:innerWidth,sh:document.documentElement.scrollHeight,ih:innerHeight})));
+ await p.screenshot({path:'D:/deepseek/jinglin-tech/research/admin-login.png'});
+ await p.locator('#loginPass').fill('wrong');await p.locator('#loginSubmit').click();await p.waitForTimeout(400);console.log('wrong',await p.locator('#loginError').innerText());
+ await p.locator('#fillDemo').click();await p.locator('#loginSubmit').click();await p.waitForTimeout(800);
+ console.log('afterLogin',await p.evaluate(()=>({hash:location.hash,appHidden:document.getElementById('appView').hidden,crumb:document.getElementById('crumb').textContent,h1:document.querySelector('.page-head h1')?.textContent,title:document.title,sw:document.documentElement.scrollWidth,iw:innerWidth,statVals:[...document.querySelectorAll('.stat-value')].map(e=>e.innerText)})));
+ await p.screenshot({path:'D:/deepseek/jinglin-tech/research/admin-overview.png'});
+ await p.locator('a[data-route="tokens"]').click();await p.waitForTimeout(700);await p.screenshot({path:'D:/deepseek/jinglin-tech/research/admin-tokens.png'});
+ console.log('tokens',await p.evaluate(()=>({hash:location.hash,cards:[...document.querySelectorAll('.ac-value')].map(e=>e.textContent),preview:document.getElementById('transferPreview').innerText,error:document.getElementById('transferError').innerText,resetDisabled:document.getElementById('resetAllocation').disabled,sw:document.documentElement.scrollWidth,iw:innerWidth})));
+ await p.locator('a[data-route="revenue"]').click();await p.waitForTimeout(1000);await p.screenshot({path:'D:/deepseek/jinglin-tech/research/admin-revenue.png'});
+ console.log('revenue',await p.evaluate(()=>({hash:location.hash,kpis:[...document.querySelectorAll('.stat-value')].map(e=>e.innerText),bars:[...document.querySelectorAll('.rev-bar')].map(e=>e.getAttribute('aria-label')),flow:[...document.querySelectorAll('.flow-item')].map(e=>e.innerText.replace(/\s+/g,' ')),sw:document.documentElement.scrollWidth,iw:innerWidth,sh:document.documentElement.scrollHeight})));
+ await p.locator('a[data-route="logs"]').click();await p.waitForTimeout(600);await p.screenshot({path:'D:/deepseek/jinglin-tech/research/admin-logs.png'});
+ console.log('logs',await p.evaluate(()=>({rows:document.querySelectorAll('.a-table tbody tr').length,count:document.getElementById('logsCount')?.textContent,sw:document.documentElement.scrollWidth,iw:innerWidth})));
+ await p.locator('a[data-route="settings"]').click();await p.waitForTimeout(600);await p.screenshot({path:'D:/deepseek/jinglin-tech/research/admin-settings.png'});
+ console.log('settings',await p.evaluate(()=>({h1:document.querySelector('.page-head h1')?.textContent,rows:document.querySelectorAll('.rule-list li').length,sw:document.documentElement.scrollWidth,iw:innerWidth})));
+ console.log('errors',errs);await b.close();
+})();

@@ -1,0 +1,14 @@
+{
+  "name": "jinglin-tech-concept",
+  "version": "1.0.0",
+  "private": true,
+  "description": "景霖科技 · AI 模型路由与 Token 治理概念演示站（全部数据为虚构演示）",
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "test:site": "node tests/e2e-site.cjs",
+    "test:admin": "node tests/e2e-admin.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
