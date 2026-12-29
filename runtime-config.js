@@ -1,0 +1,1 @@
+window.JINGLIN_RUNTIME = {"apiBase":"https://c3b26d86195c1e.app.lhr.life/v1","serviceName":"景霖SaaS","version":"1.0.0","release":"stable"};
